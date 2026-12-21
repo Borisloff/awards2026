@@ -1,24 +1,56 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>9УФ SLAY AWARDS 2026 — Голосование</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,900;1,900&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #07050c;
-      --surface: rgba(20, 15, 34, 0.72);
-      --surface-hover: rgba(34, 24, 58, 0.88);
-      --border: rgba(168, 85, 247, 0.24);
-      --border-active: #c084fc;
-      --neon-purple: #a855f7;
-      --neon-pink: #ec4899;
-      --neon-cyan: #38bdf8;
+      /* Dynamic per-nomination accent (updated via JS) */
+      --accent-1: #a855f7;
+      --accent-2: #ec4899;
+      --accent-3: #38bdf8;
+      --accent-rgb: 168, 85, 247;
+
+      /* Spring physics (Material 3 Expressive) */
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Dark Liquid Glass tokens */
+      --bg: #07060d;
+      --glass-bg: rgba(255, 255, 255, 0.065);
+      --glass-bg-strong: rgba(20, 17, 34, 0.62);
+      --glass-bg-hover: rgba(255, 255, 255, 0.11);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-highlight: rgba(255, 255, 255, 0.28);
+      --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --text-soft: rgba(248, 250, 252, 0.72);
+      --text-muted: rgba(248, 250, 252, 0.48);
+      --input-bg: rgba(0, 0, 0, 0.28);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.18);
+      --ok-text: #052e16;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f2fa;
+      --glass-bg: rgba(255, 255, 255, 0.52);
+      --glass-bg-strong: rgba(255, 255, 255, 0.72);
+      --glass-bg-hover: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-highlight: rgba(255, 255, 255, 1);
+      --glass-shadow: 0 18px 42px rgba(31, 20, 66, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+      --text: #120d21;
+      --text-soft: rgba(18, 13, 33, 0.74);
+      --text-muted: rgba(18, 13, 33, 0.5);
+      --input-bg: rgba(255, 255, 255, 0.7);
+      --ok: #16a34a;
+      --ok-bg: rgba(22, 163, 74, 0.14);
+      --ok-text: #ffffff;
     }
 
     * {
@@ -34,10 +66,22 @@
       font-family: 'Montserrat', sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
-      padding-bottom: 110px;
+      padding-bottom: 132px;
       position: relative;
+      transition: background-color 0.45s var(--smooth), color 0.35s var(--smooth);
     }
 
+    /* CONFETTI CANVAS */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    /* LIQUID AMBIENT MESH */
     .ambient {
       position: fixed;
       inset: 0;
@@ -48,172 +92,230 @@
     .blob {
       position: absolute;
       border-radius: 50%;
-      filter: blur(110px);
+      filter: blur(95px);
+      opacity: 0.52;
+      transition: background 0.8s var(--smooth);
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    html[data-theme="light"] .blob {
       opacity: 0.42;
+      filter: blur(85px);
     }
     .blob-1 {
-      width: 460px;
-      height: 460px;
-      background: radial-gradient(circle, #9333ea, transparent 70%);
-      top: -120px;
-      left: -100px;
-    }
-    .blob-2 {
       width: 520px;
       height: 520px;
-      background: radial-gradient(circle, #db2777, transparent 70%);
-      top: 35%;
-      right: -160px;
+      background: radial-gradient(circle, var(--accent-1), transparent 68%);
+      top: -160px;
+      left: -140px;
+    }
+    .blob-2 {
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, var(--accent-2), transparent 68%);
+      top: 28%;
+      right: -180px;
+      animation-delay: -6s;
     }
     .blob-3 {
-      width: 440px;
-      height: 440px;
-      background: radial-gradient(circle, #0284c7, transparent 70%);
-      bottom: -120px;
-      left: 20%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, var(--accent-3), transparent 68%);
+      bottom: -150px;
+      left: 16%;
+      animation-delay: -11s;
     }
-    .grid-overlay {
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 44px 44px;
-      pointer-events: none;
-      z-index: 0;
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(42px, -30px) scale(1.1); }
     }
 
     .container {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 0 18px;
       position: relative;
       z-index: 1;
     }
 
+    /* FLOATING LIQUID GLASS HEADER */
     header {
       position: sticky;
-      top: 0;
-      z-index: 30;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(7, 5, 12, 0.78);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
+      top: 12px;
+      z-index: 40;
+      padding: 0 14px;
+      margin-top: 12px;
     }
-    .header-inner {
+    .header-glass {
+      max-width: 1120px;
+      margin: 0 auto;
+      height: 62px;
+      padding: 0 14px 0 16px;
+      border-radius: 999px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 70px;
-      gap: 12px;
+      gap: 10px;
+      transition: background 0.35s var(--smooth), border-color 0.35s var(--smooth);
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
     .brand-icon {
       width: 38px;
       height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #a855f7, #ec4899);
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-1), var(--accent-2));
       display: grid;
       place-items: center;
-      font-size: 18px;
-      box-shadow: 0 0 24px rgba(168, 85, 247, 0.5);
+      font-size: 17px;
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(var(--accent-rgb), 0.45);
+      transition: background 0.6s var(--smooth), transform 0.4s var(--spring);
+    }
+    .brand-icon:hover {
+      transform: rotate(18deg) scale(1.08);
     }
     .brand-title {
       font-family: 'Unbounded', sans-serif;
       font-weight: 900;
-      font-size: 14px;
-      letter-spacing: 0.06em;
+      font-size: 13px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      line-height: 1.15;
+      line-height: 1.1;
     }
     .brand-title span {
-      color: #d8b4fe;
+      background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
     .brand-sub {
-      font-size: 10px;
+      font-size: 9px;
       letter-spacing: 0.22em;
-      color: var(--muted);
+      color: var(--text-muted);
       text-transform: uppercase;
       margin-top: 2px;
+      font-weight: 700;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-pill {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.35s var(--spring), background 0.2s;
+    }
+    .icon-pill:hover {
+      background: var(--glass-bg-hover);
+      transform: scale(1.08);
+    }
+    .icon-pill:active {
+      transform: scale(0.92);
     }
     .header-pill {
-      background: rgba(168, 85, 247, 0.14);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      padding: 8px 14px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.28), rgba(var(--accent-rgb), 0.14));
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      padding: 9px 15px;
       border-radius: 999px;
       font-family: 'Unbounded', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      color: #e9d5ff;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.35s var(--spring), background 0.25s;
       white-space: nowrap;
     }
     .header-pill:hover {
-      background: rgba(168, 85, 247, 0.26);
-      transform: translateY(-1px);
+      transform: translateY(-2px) scale(1.03);
+    }
+    .header-pill:active {
+      transform: scale(0.95);
     }
 
+    /* HERO */
     .hero {
-      padding: 44px 0 36px;
+      padding: 40px 0 32px;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
-      gap: 36px;
+      gap: 32px;
       align-items: center;
     }
     @media (max-width: 860px) {
       .hero {
         grid-template-columns: 1fr;
-        padding: 28px 0 24px;
+        padding: 26px 0 22px;
+        gap: 24px;
       }
     }
     .hero-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #e9d5ff;
+      color: var(--text-soft);
       margin-bottom: 18px;
     }
     .hero-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 12px #22c55e;
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.8); }
     }
     .hero h1 {
       font-family: 'Unbounded', sans-serif;
       font-weight: 900;
-      font-size: clamp(32px, 5.4vw, 58px);
-      line-height: 1.03;
+      font-size: clamp(30px, 5.2vw, 54px);
+      line-height: 1.04;
       text-transform: uppercase;
-      letter-spacing: -0.02em;
-      margin-bottom: 18px;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
     }
-    .chrome-text {
-      background: linear-gradient(180deg, #ffffff 0%, #e9d5ff 45%, #a855f7 85%, #ec4899 100%);
+    .expressive-text {
+      background: linear-gradient(120deg, var(--accent-3), var(--accent-1) 48%, var(--accent-2));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: inline-block;
+      transition: background 0.6s var(--smooth);
     }
     .hero p {
-      color: var(--muted);
+      color: var(--text-soft);
       font-size: 15px;
       line-height: 1.65;
-      max-width: 520px;
+      max-width: 500px;
       margin-bottom: 24px;
+      font-weight: 500;
     }
     .hero-actions {
       display: flex;
@@ -221,91 +323,102 @@
       gap: 12px;
     }
     .btn-primary {
-      background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
       color: #fff;
-      border: none;
-      padding: 14px 24px;
-      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 15px 26px;
+      border-radius: 999px;
       font-family: 'Unbounded', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
-      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.35);
-      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.38s var(--spring), box-shadow 0.25s, background 0.5s;
     }
     .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(168, 85, 247, 0.52);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 16px 36px rgba(var(--accent-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .btn-primary:active {
+      transform: scale(0.95);
     }
     .btn-ghost {
-      background: rgba(255,255,255,0.05);
-      color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.14);
-      padding: 14px 20px;
-      border-radius: 14px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      padding: 15px 22px;
+      border-radius: 999px;
       font-family: 'Unbounded', sans-serif;
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.38s var(--spring), background 0.2s;
     }
     .btn-ghost:hover {
-      background: rgba(255,255,255,0.1);
-      border-color: rgba(192, 132, 252, 0.45);
+      background: var(--glass-bg-hover);
+      transform: translateY(-2px);
+    }
+    .btn-ghost:active {
+      transform: scale(0.95);
     }
 
-    /* HOLOGRAPHIC CERTIFICATE */
+    /* LIQUID GLASS CERTIFICATE */
     .cert-wrap {
-      perspective: 1000px;
+      perspective: 1100px;
     }
     .certificate {
       position: relative;
-      border-radius: 26px;
+      border-radius: 34px;
       padding: 26px;
-      background: linear-gradient(155deg, rgba(31, 21, 56, 0.94) 0%, rgba(13, 10, 24, 0.98) 100%);
-      border: 1.5px solid rgba(192, 132, 252, 0.42);
-      box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.65),
-        inset 0 0 32px rgba(168, 85, 247, 0.16);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(30px) saturate(200%);
+      -webkit-backdrop-filter: blur(30px) saturate(200%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
       overflow: hidden;
-      transition: transform 0.18s ease-out;
+      transition: transform 0.2s ease-out, border-radius 0.5s var(--spring);
       transform-style: preserve-3d;
     }
     .certificate::before {
       content: "";
       position: absolute;
-      inset: -40%;
+      inset: -45%;
       background: conic-gradient(
         from 45deg,
         transparent 0deg,
-        rgba(56, 189, 248, 0.18) 70deg,
-        rgba(236, 72, 153, 0.24) 140deg,
-        rgba(168, 85, 247, 0.22) 220deg,
-        transparent 300deg
+        rgba(var(--accent-rgb), 0.26) 80deg,
+        rgba(255, 255, 255, 0.16) 150deg,
+        rgba(var(--accent-rgb), 0.2) 230deg,
+        transparent 310deg
       );
-      opacity: 0.65;
+      opacity: 0.7;
       pointer-events: none;
-      mix-blend-mode: screen;
+      animation: spinHolo 18s linear infinite;
     }
-    .cert-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
+    @keyframes spinHolo {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .cert-top, .cert-title, .cert-box, .cert-footer {
       position: relative;
       z-index: 1;
     }
     .cert-kicker {
       font-family: 'Unbounded', sans-serif;
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 9px;
+      font-weight: 800;
       letter-spacing: 0.18em;
-      color: #38bdf8;
+      color: var(--accent-3);
       text-transform: uppercase;
+      display: inline-block;
+      margin-bottom: 14px;
     }
     .cert-title {
       font-family: 'Unbounded', sans-serif;
@@ -313,172 +426,217 @@
       font-size: 26px;
       line-height: 1.08;
       text-transform: uppercase;
-      margin-bottom: 18px;
-      position: relative;
-      z-index: 1;
+      margin-bottom: 16px;
     }
     .cert-box {
-      background: rgba(255,255,255,0.035);
-      border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 20px;
-      position: relative;
-      z-index: 1;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      border-radius: 22px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
     }
     .cert-label {
       font-size: 10px;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.15em;
       text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 700;
     }
     .cert-winner {
       font-family: 'Unbounded', sans-serif;
       font-weight: 800;
-      font-size: 17px;
-      line-height: 1.3;
-      color: #e9d5ff;
-      margin-bottom: 12px;
-    }
-    .cert-quote {
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.5;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text);
     }
     .cert-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      position: relative;
-      z-index: 1;
+      gap: 14px;
     }
     .cert-org-label {
-      font-size: 10px;
+      font-size: 9px;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #f472b6;
-      font-weight: 700;
-      margin-bottom: 4px;
+      color: var(--accent-2);
+      font-weight: 800;
+      margin-bottom: 3px;
     }
     .cert-org-name {
       font-family: 'Unbounded', sans-serif;
       font-weight: 900;
       font-size: 16px;
-      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #ffffff;
-      margin-bottom: 4px;
     }
     .cert-edition {
       font-size: 12px;
-      color: var(--muted);
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
     }
     .cert-seal {
-      width: 74px;
-      height: 74px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      border: 1.5px dashed rgba(236, 72, 153, 0.7);
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.25), rgba(255, 255, 255, 0.08));
+      border: 1.5px dashed rgba(var(--accent-rgb), 0.75);
       display: grid;
       place-items: center;
-      position: relative;
       flex-shrink: 0;
-      background: radial-gradient(circle, rgba(236,72,153,0.16), transparent 70%);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.35s var(--spring);
+      box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.22);
+    }
+    .cert-seal:hover {
+      transform: scale(1.08) rotate(8deg);
+    }
+    .cert-seal:active {
+      transform: scale(0.9) rotate(-8deg);
     }
     .cert-seal-year {
       font-family: 'Unbounded', sans-serif;
       font-weight: 900;
       font-size: 13px;
-      color: #f9a8d4;
+      color: var(--text);
     }
 
-    /* CONTROLS & TABS */
+    /* CONTROLS BAR */
     .controls-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin: 12px 0 18px;
+      margin: 14px 0 18px;
     }
     .section-heading {
       font-family: 'Unbounded', sans-serif;
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      color: #e9d5ff;
+      color: var(--text-soft);
+    }
+    .controls-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      color: var(--text);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.35s var(--spring), background 0.2s, border-color 0.2s;
+    }
+    .chip-btn:hover {
+      background: var(--glass-bg-hover);
+      transform: translateY(-1px);
+    }
+    .chip-btn:active {
+      transform: scale(0.94);
+    }
+    .chip-btn.on {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.32), rgba(var(--accent-rgb), 0.16));
+      border-color: rgba(var(--accent-rgb), 0.55);
     }
     .view-toggle {
       display: inline-flex;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
       padding: 4px;
-      gap: 4px;
+      gap: 3px;
     }
     .view-btn {
       background: transparent;
       border: none;
-      color: var(--muted);
+      color: var(--text-muted);
       font-family: 'Montserrat', sans-serif;
       font-size: 12px;
       font-weight: 700;
-      padding: 8px 12px;
-      border-radius: 9px;
+      padding: 7px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: 0.2s;
+      transition: 0.28s var(--spring);
     }
     .view-btn.active {
-      background: rgba(168, 85, 247, 0.28);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
       color: #fff;
+      box-shadow: 0 4px 14px rgba(var(--accent-rgb), 0.35);
     }
 
+    /* TABS */
     .tabs-scroll {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 24px;
+      padding: 4px 2px 12px;
+      margin-bottom: 20px;
       scrollbar-width: none;
     }
-    .tabs-scroll::-webkit-scrollbar {
-      display: none;
-    }
+    .tabs-scroll::-webkit-scrollbar { display: none; }
     .tab-btn {
       flex-shrink: 0;
-      background: var(--surface);
-      border: 1px solid rgba(255,255,255,0.09);
-      color: var(--muted);
-      padding: 10px 15px;
-      border-radius: 13px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-soft);
+      padding: 10px 16px;
+      border-radius: 999px;
       font-family: 'Montserrat', sans-serif;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      transition: 0.2s;
+      gap: 7px;
+      transition: transform 0.38s var(--spring), background 0.25s, border-color 0.25s;
     }
     .tab-btn:hover {
-      border-color: rgba(192, 132, 252, 0.4);
-      color: #fff;
+      background: var(--glass-bg-hover);
+      transform: translateY(-2px);
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.32), rgba(236, 72, 153, 0.24));
-      border-color: #c084fc;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border-color: rgba(255, 255, 255, 0.4);
       color: #fff;
-      box-shadow: 0 0 20px rgba(168, 85, 247, 0.25);
+      transform: scale(1.04);
+      box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.38);
     }
-    .tab-btn.voted .tab-check {
-      color: #4ade80;
+    .tab-btn.voted:not(.active) .tab-check {
+      color: var(--ok);
+      font-weight: 900;
     }
 
     /* NOMINATION BLOCK */
     .nomination-block {
-      margin-bottom: 42px;
+      margin-bottom: 38px;
+      touch-action: pan-y;
+      animation: expressiveIn 0.42s var(--spring);
+    }
+    @keyframes expressiveIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .nom-header {
       display: flex;
@@ -486,12 +644,14 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 22px;
-      padding: 22px 24px;
-      border-radius: 22px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
+      margin-bottom: 20px;
+      padding: 24px 26px;
+      border-radius: 32px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(28px) saturate(190%);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
     }
     .nom-tag {
       display: inline-block;
@@ -499,74 +659,90 @@
       font-weight: 800;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #38bdf8;
+      color: var(--accent-3);
       margin-bottom: 8px;
     }
     .nom-title {
       font-family: 'Unbounded', sans-serif;
       font-weight: 900;
-      font-size: clamp(22px, 3.4vw, 32px);
+      font-size: clamp(22px, 3.6vw, 34px);
       text-transform: uppercase;
       margin-bottom: 6px;
     }
     .nom-desc {
-      color: var(--muted);
+      color: var(--text-soft);
       font-size: 14px;
       line-height: 1.5;
+      max-width: 600px;
     }
     .nom-nav {
       display: flex;
       gap: 8px;
     }
     .nav-arrow {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: #fff;
-      font-size: 16px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      color: var(--text);
+      font-size: 18px;
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.35s var(--spring), background 0.2s;
     }
     .nav-arrow:hover {
-      background: rgba(168, 85, 247, 0.25);
-      border-color: #c084fc;
+      background: var(--glass-bg-hover);
+      transform: scale(1.08);
+    }
+    .nav-arrow:active {
+      transform: scale(0.9);
     }
 
-    /* NOMINEES GRID */
+    /* NOMINEES GRID & EXPRESSIVE CARDS */
     .nominees-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
       gap: 18px;
     }
     .card {
-      background: var(--surface);
-      border: 1.5px solid rgba(255,255,255,0.09);
-      border-radius: 24px;
-      padding: 20px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 30px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
       position: relative;
       overflow: hidden;
+      transition:
+        transform 0.42s var(--spring),
+        border-radius 0.48s var(--spring),
+        border-color 0.25s,
+        box-shadow 0.3s,
+        background 0.25s;
     }
     .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(192, 132, 252, 0.5);
-      background: var(--surface-hover);
+      transform: translateY(-6px);
+      background: var(--glass-bg-hover);
+      border-color: rgba(var(--accent-rgb), 0.55);
     }
+    /* Material 3 Expressive shape morph when selected */
     .card.selected {
-      border-color: #c084fc;
-      background: linear-gradient(165deg, rgba(88, 28, 135, 0.42), rgba(20, 15, 34, 0.92));
-      box-shadow: 0 0 32px rgba(168, 85, 247, 0.32);
+      border-radius: 38px 16px 38px 16px;
+      border-color: var(--ok);
+      box-shadow: 0 18px 44px rgba(34, 197, 94, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      background: linear-gradient(155deg, var(--ok-bg), var(--glass-bg-strong));
     }
     .card-visual {
-      height: 150px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.24), rgba(236, 72, 153, 0.22));
-      border: 1px solid rgba(255,255,255,0.08);
+      height: 132px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.24), rgba(255, 255, 255, 0.06));
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
       position: relative;
       display: grid;
       place-items: center;
@@ -577,396 +753,390 @@
       position: absolute;
       top: 10px;
       left: 10px;
-      background: rgba(7, 5, 12, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.12);
-      padding: 5px 10px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text);
       z-index: 2;
     }
     .card-avatar-emoji {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: rgba(7, 5, 12, 0.55);
-      border: 1px solid rgba(255,255,255,0.12);
+      width: 68px;
+      height: 68px;
+      border-radius: 24px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22), inset 0 1px 0 var(--glass-highlight);
       display: grid;
       place-items: center;
-      font-size: 32px;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.35);
+      font-size: 34px;
+      transition: transform 0.45s var(--spring), border-radius 0.45s var(--spring);
     }
-    .card-avatar-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+    .card:hover .card-avatar-emoji {
+      transform: scale(1.12) rotate(-6deg);
+      border-radius: 50%;
+    }
+    .card.selected .card-avatar-emoji {
+      border-radius: 50%;
+      transform: scale(1.06);
     }
     .card-name {
       font-family: 'Unbounded', sans-serif;
       font-weight: 800;
-      font-size: 18px;
-      line-height: 1.25;
-      margin-bottom: 10px;
-    }
-    .card-quote {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-bottom: 18px;
-      flex-grow: 1;
+      font-size: 17px;
+      line-height: 1.28;
+      margin-bottom: 16px;
+      text-align: center;
     }
     .vote-btn {
       width: 100%;
       padding: 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.06);
-      color: #fff;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+      color: var(--text);
       font-family: 'Unbounded', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.35s var(--spring), background 0.25s, color 0.2s, border-color 0.2s;
     }
     .vote-btn:hover {
-      background: rgba(168, 85, 247, 0.28);
-      border-color: #c084fc;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+      transform: scale(1.02);
+    }
+    .vote-btn:active {
+      transform: scale(0.95);
     }
     .card.selected .vote-btn {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      border-color: #4ade80;
-      color: #052e16;
-      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.35);
+      background: linear-gradient(135deg, #4ade80, #16a34a);
+      border-color: #86efac;
+      color: var(--ok-text);
+      box-shadow: 0 8px 22px rgba(34, 197, 94, 0.32);
     }
 
     /* CUSTOM WRITE-IN CARD */
     .card-custom {
       border-style: dashed;
-      border-color: rgba(192, 132, 252, 0.42);
+      border-color: rgba(var(--accent-rgb), 0.45);
     }
     .custom-visual {
-      height: 118px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(168, 85, 247, 0.22));
-      border: 1px solid rgba(255,255,255,0.08);
+      height: 106px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16), rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--glass-border);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 6px;
+      margin-bottom: 14px;
     }
     .custom-badge {
-      background: rgba(7, 5, 12, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 5px 12px;
+      background: var(--glass-bg-strong);
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      padding: 4px 11px;
       border-radius: 999px;
       font-family: 'Unbounded', sans-serif;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 800;
       letter-spacing: 0.1em;
-      color: #7dd3fc;
+      color: var(--text);
       text-transform: uppercase;
     }
     .custom-input {
       width: 100%;
-      background: rgba(7, 5, 12, 0.65);
-      border: 1.5px solid rgba(192, 132, 252, 0.35);
-      border-radius: 13px;
-      padding: 13px 14px;
-      color: #fff;
+      background: var(--input-bg);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      color: var(--text);
       font-family: 'Montserrat', sans-serif;
       font-size: 14px;
       font-weight: 600;
       margin-bottom: 14px;
       outline: none;
-      transition: 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     .custom-input:focus {
-      border-color: #c084fc;
-      box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.22);
     }
     .custom-submit {
       width: 100%;
       padding: 14px;
-      border-radius: 14px;
+      border-radius: 999px;
       border: none;
-      background: linear-gradient(135deg, #0ea5e9, #a855f7);
+      background: linear-gradient(135deg, var(--accent-3), var(--accent-1));
       color: #fff;
       font-family: 'Unbounded', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.35s var(--spring);
     }
-    .custom-submit:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
+    .custom-submit:hover { transform: scale(1.02); }
+    .custom-submit:active { transform: scale(0.95); }
     .card.selected .custom-submit {
-      background: linear-gradient(135deg, #22c55e, #16a34a);
-      color: #052e16;
+      background: linear-gradient(135deg, #4ade80, #16a34a);
+      color: var(--ok-text);
     }
 
-    /* INFO SECTION */
-    .info-section {
-      margin-top: 48px;
-      padding: 28px;
-      border-radius: 26px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-    }
-    .info-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-    .info-head h2 {
-      font-family: 'Unbounded', sans-serif;
-      font-size: 18px;
-      font-weight: 900;
-      text-transform: uppercase;
-    }
-    .info-status {
-      font-size: 12px;
+    /* SWIPE HINT */
+    .swipe-hint {
+      text-align: center;
+      font-size: 11px;
       font-weight: 700;
-      color: #c084fc;
-      background: rgba(168, 85, 247, 0.14);
-      border: 1px solid rgba(192, 132, 252, 0.3);
-      padding: 7px 13px;
-      border-radius: 999px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      letter-spacing: 0.06em;
+      display: none;
     }
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
-    }
-    .step-card {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
-      padding: 20px;
-    }
-    .step-title {
-      font-family: 'Unbounded', sans-serif;
-      font-size: 14px;
-      font-weight: 800;
-      color: #f472b6;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-    }
-    .step-text {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.6;
+    @media (max-width: 768px) {
+      .swipe-hint.show { display: block; }
     }
 
-    /* FLOATING DOCK */
+    /* FLOATING LIQUID GLASS DOCK */
     .dock {
       position: fixed;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 28px);
-      max-width: 680px;
-      background: rgba(15, 11, 26, 0.92);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(192, 132, 252, 0.38);
-      border-radius: 22px;
-      padding: 12px 16px;
-      z-index: 40;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .dock-top {
+      width: calc(100% - 26px);
+      max-width: 640px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(30px) saturate(210%);
+      -webkit-backdrop-filter: blur(30px) saturate(210%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 32px;
+      padding: 12px 14px;
+      z-index: 50;
       display: flex;
       align-items: center;
       gap: 12px;
     }
     .dock-badge {
-      background: rgba(168, 85, 247, 0.22);
-      border: 1px solid rgba(192, 132, 252, 0.4);
-      padding: 6px 10px;
-      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.35), rgba(var(--accent-rgb), 0.16));
+      border: 1px solid rgba(var(--accent-rgb), 0.45);
+      padding: 10px 12px;
+      border-radius: 18px;
       font-family: 'Unbounded', sans-serif;
       font-size: 11px;
       font-weight: 800;
-      color: #fff;
+      color: var(--text);
       white-space: nowrap;
     }
     .dock-info {
       flex-grow: 1;
+      min-width: 0;
     }
     .dock-label {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       margin-bottom: 6px;
-      color: #e2e8f0;
+      color: var(--text-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .progress-track {
-      height: 6px;
+      height: 7px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.1);
+      background: rgba(128, 128, 128, 0.22);
       overflow: hidden;
     }
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899);
+      background: linear-gradient(90deg, var(--accent-3), var(--accent-1), var(--accent-2));
       border-radius: 999px;
-      transition: width 0.3s ease;
+      transition: width 0.45s var(--spring);
     }
     .dock-cta {
-      width: 100%;
-      padding: 13px;
-      border-radius: 14px;
-      border: none;
-      background: linear-gradient(135deg, #38bdf8 0%, #a855f7 52%, #ec4899 100%);
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
       color: #fff;
       font-family: 'Unbounded', sans-serif;
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(var(--accent-rgb), 0.38);
+      transition: transform 0.35s var(--spring);
     }
+    .dock-cta:hover { transform: scale(1.04); }
+    .dock-cta:active { transform: scale(0.94); }
 
     /* MODAL */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 3, 8, 0.84);
-      backdrop-filter: blur(12px);
-      z-index: 60;
+      background: rgba(5, 3, 12, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 80;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
     }
     .modal-backdrop.open {
       display: flex;
+      animation: fadeInBg 0.22s ease;
+    }
+    @keyframes fadeInBg {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
     .modal {
       width: 100%;
       max-width: 560px;
-      max-height: 86vh;
+      max-height: 88vh;
       overflow-y: auto;
-      background: #120d21;
-      border: 1.5px solid rgba(192, 132, 252, 0.45);
-      border-radius: 26px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(36px) saturate(210%);
+      -webkit-backdrop-filter: blur(36px) saturate(210%);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 34px;
       padding: 24px;
-      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+      animation: modalPop 0.38s var(--spring);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
     .modal-head h3 {
       font-family: 'Unbounded', sans-serif;
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 900;
       text-transform: uppercase;
     }
     .modal-close {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: rgba(255,255,255,0.08);
-      border: none;
-      color: #fff;
-      font-size: 18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      font-size: 16px;
       cursor: pointer;
+    }
+    .voter-rank {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.25), rgba(var(--accent-rgb), 0.1));
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 14px;
     }
     .ballot-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 18px;
+      gap: 7px;
+      margin-bottom: 16px;
     }
     .ballot-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 11px 14px;
-      border-radius: 13px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.07);
-      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      font-size: 12.5px;
     }
     .ballot-cat {
-      color: var(--muted);
+      color: var(--text-muted);
       font-weight: 600;
     }
     .ballot-val {
       font-weight: 800;
-      color: #e9d5ff;
+      color: var(--text);
       text-align: right;
     }
     .ballot-val.empty {
-      color: #64748b;
+      opacity: 0.45;
       font-weight: 500;
     }
     .modal-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
     }
-    .modal-actions button {
-      flex: 1;
-      min-width: 140px;
+    .modal-actions .span-2 {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: 480px) {
+      .modal-actions { grid-template-columns: 1fr; }
     }
 
     /* TOAST */
     .toast {
       position: fixed;
-      top: 84px;
+      top: 86px;
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: #1e1538;
-      border: 1px solid #c084fc;
-      color: #fff;
-      padding: 11px 18px;
+      transform: translateX(-50%) translateY(-18px) scale(0.94);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(26px) saturate(200%);
+      -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      color: var(--text);
+      padding: 11px 20px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
-      transition: 0.25s;
-      z-index: 80;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+      transition: transform 0.38s var(--spring), opacity 0.25s;
+      z-index: 100;
       white-space: nowrap;
     }
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
     }
   </style>
 </head>
 <body>
+  <canvas id="confettiCanvas"></canvas>
+
   <div class="ambient">
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
     <div class="blob blob-3"></div>
   </div>
-  <div class="grid-overlay"></div>
 
   <header>
-    <div class="container header-inner">
+    <div class="header-glass">
       <div class="brand">
         <div class="brand-icon">✦</div>
         <div>
@@ -974,7 +1144,10 @@
           <div class="brand-sub">AWARDS • 2026</div>
         </div>
       </div>
-      <button type="button" class="header-pill" data-action="open-modal" id="headerCounter">0 из 12</button>
+      <div class="header-actions">
+        <button type="button" class="icon-pill" data-action="toggle-theme" id="themeBtn" title="Сменить тему">☀️</button>
+        <button type="button" class="header-pill" data-action="open-modal" id="headerCounter">0 из 11</button>
+      </div>
     </div>
   </header>
 
@@ -983,37 +1156,34 @@
       <div>
         <div class="hero-badge">
           <span class="hero-dot"></span>
-          <span>Закрытое голосование класса 9УФ</span>
+          <span>Закрытое голосование 9УФ</span>
         </div>
-        <h1>ВЫБЕРИ ТЕХ, КТО <span class="chrome-text">СДЕЛАЛ ЭТОТ ГОД</span></h1>
+        <h1>ВЫБЕРИ ТЕХ, КТО <span class="expressive-text">СДЕЛАЛ ЭТОТ ГОД</span></h1>
         <p>
-          12 номинаций, главные легенды 9УФ и возможность вписать своего кандидата.
-          Никаких спойлеров и счётчиков — имена обладателей грамот узнаем только на церемонии.
+          11 номинаций, главные легенды 9УФ и возможность вписать своего кандидата.
+          Итоги закрыты до церемонии награждения.
         </p>
         <div class="hero-actions">
-          <button type="button" class="btn-primary" data-action="scroll-vote">Перейти к номинациям</button>
+          <button type="button" class="btn-primary" data-action="scroll-vote">Голосовать</button>
           <button type="button" class="btn-ghost" data-action="open-modal">Мой бюллетень</button>
         </div>
       </div>
 
       <div class="cert-wrap">
         <div class="certificate" id="holoCert">
-          <div class="cert-top">
-            <span class="cert-kicker">SLAY CERTIFICATE // ОФИЦИАЛЬНЫЙ ДИПЛОМ</span>
-          </div>
+          <span class="cert-kicker">SLAY CERTIFICATE // 2026</span>
           <div class="cert-title">ГРАМОТА<br>ПОБЕДИТЕЛЯ</div>
           <div class="cert-box">
             <div class="cert-label">НАГРАЖДАЕТСЯ ЛЕГЕНДА 9УФ</div>
             <div class="cert-winner">[ ИМЯ БУДЕТ ОБЪЯВЛЕНО НА СЦЕНЕ ]</div>
-            <div class="cert-quote">«За абсолютный стиль и вклад в историю 9УФ 2026»</div>
           </div>
           <div class="cert-footer">
             <div>
               <div class="cert-org-label">ОРГКОМИТЕТ ПРЕМИИ</div>
               <div class="cert-org-name">КЧАУ АЭС</div>
-              <div class="cert-edition">Эксклюзивный тираж • 12 экземпляров</div>
+              <div class="cert-edition" id="certEdition">Тираж • 11 экземпляров</div>
             </div>
-            <div class="cert-seal">
+            <div class="cert-seal" id="easterSeal" title="Нажми 5 раз">
               <span class="cert-seal-year">2026</span>
             </div>
           </div>
@@ -1023,129 +1193,112 @@
 
     <section id="votingSection">
       <div class="controls-bar">
-        <div class="section-heading">Номинации премии (12)</div>
-        <div class="view-toggle">
-          <button type="button" class="view-btn active" data-action="set-view" data-mode="single" id="btnViewSingle">По одной</button>
-          <button type="button" class="view-btn" data-action="set-view" data-mode="all" id="btnViewAll">Все 12 сразу</button>
+        <div class="section-heading" id="sectionHeading">Номинации (11)</div>
+        <div class="controls-right">
+          <button type="button" class="chip-btn on" data-action="toggle-auto" id="btnAutoNext">⚡ Авто</button>
+          <button type="button" class="chip-btn" data-action="random-fill" title="Заполнить пустые случайно">🎲 Рандом</button>
+          <div class="view-toggle">
+            <button type="button" class="view-btn active" data-action="set-view" data-mode="single" id="btnViewSingle">По одной</button>
+            <button type="button" class="view-btn" data-action="set-view" data-mode="all" id="btnViewAll">Все</button>
+          </div>
         </div>
       </div>
 
       <div class="tabs-scroll" id="tabsContainer"></div>
       <div id="nominationsContainer"></div>
-    </section>
-
-    <section class="info-section">
-      <div class="info-head">
-        <h2>Как устроено голосование</h2>
-        <div class="info-status">Итоги закрыты до церемонии • КЧАУ АЭС</div>
-      </div>
-      <div class="steps-grid">
-        <div class="step-card">
-          <div class="step-title">01 // ВЫБЕРИ ФАВОРИТОВ</div>
-          <div class="step-text">
-            Проголосуй за номинантов в каждой из 12 категорий или впиши своего кандидата в карточке «Свой вариант».
-          </div>
-        </div>
-        <div class="step-card">
-          <div class="step-title">02 // ПРОВЕРЬ БЮЛЛЕТЕНЬ</div>
-          <div class="step-text">
-            Нажми «Мой бюллетень» или кнопку внизу экрана, чтобы увидеть полный список своих фаворитов по всем категориям.
-          </div>
-        </div>
-      </div>
+      <div class="swipe-hint show" id="swipeHint">← свайпай категории →</div>
     </section>
   </main>
 
   <div class="dock">
-    <div class="dock-top">
-      <div class="dock-badge" id="dockBadge">0/12</div>
-      <div class="dock-info">
-        <div class="dock-label" id="dockLabel">Выбрано: 0 из 12 номинаций</div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
+    <div class="dock-badge" id="dockBadge">0/11</div>
+    <div class="dock-info">
+      <div class="dock-label" id="dockLabel">Выбрано: 0 из 11</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
       </div>
     </div>
-    <button type="button" class="dock-cta" data-action="open-modal">Завершить и отправить голос</button>
+    <button type="button" class="dock-cta" data-action="open-modal">Готово</button>
   </div>
 
   <div class="modal-backdrop" id="ballotModal" data-action="close-modal-bg">
     <div class="modal">
       <div class="modal-head">
-        <h3>Твой бюллетень SLAY</h3>
+        <h3>Твой бюллетень</h3>
         <button type="button" class="modal-close" data-action="close-modal">✕</button>
       </div>
+      <div class="voter-rank" id="voterRankBadge">✨ Новичок премии</div>
       <div class="ballot-list" id="ballotList"></div>
+
       <div style="margin-bottom: 14px;">
-        <label for="voterNameInput" style="display: block; font-size: 11px; color: #e9d5ff; margin-bottom: 6px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;">Твоё имя или @ник в Telegram *</label>
+        <label for="voterNameInput" style="display: block; font-size: 11px; color: var(--text-soft); margin-bottom: 6px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;">Твоё имя или @ник в Telegram *</label>
         <input type="text" id="voterNameInput" class="custom-input" style="margin-bottom: 0;" placeholder="Например: Максим или @maksim_9uf" />
       </div>
-      <div id="submitStatusBanner" style="display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 13px; background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(74, 222, 128, 0.45); color: #bbf7d0; font-size: 13px; font-weight: 700;">
-        ✓ Твой голос успешно отправлен в таблицу КЧАУ АЭС!
+
+      <div id="submitStatusBanner" style="display: none; margin-bottom: 14px; padding: 12px 15px; border-radius: 18px; background: var(--ok-bg); border: 1px solid var(--ok); color: var(--text); font-size: 13px; font-weight: 700;">
+        ✓ Твой голос отправлен в таблицу КЧАУ АЭС!
       </div>
-      <div style="margin-bottom: 14px;">
-        <div style="font-size: 11px; color: var(--muted); margin-bottom: 6px; font-weight: 700;">Резервный текст бюллетеня (если нет интернета):</div>
-        <textarea id="ballotTextPreview" readonly rows="4" style="width: 100%; background: rgba(7, 5, 12, 0.8); border: 1px solid rgba(192, 132, 252, 0.35); border-radius: 12px; padding: 10px 12px; color: #e9d5ff; font-family: 'Montserrat', sans-serif; font-size: 12px; line-height: 1.45; resize: vertical; outline: none;"></textarea>
-      </div>
+
       <div class="modal-actions">
-        <button type="button" class="btn-primary" id="btnSubmitForm" data-action="submit-google-form">Отправить голос в базу</button>
-        <button type="button" class="btn-ghost" data-action="copy-ballot">Скопировать текстом</button>
+        <button type="button" class="btn-primary span-2" id="btnSubmitForm" data-action="submit-google-form">Отправить голос в базу</button>
+        <button type="button" class="btn-ghost" data-action="download-card" data-spoiler="false">📸 PNG (с выбором)</button>
+        <button type="button" class="btn-ghost" data-action="download-card" data-spoiler="true">🔒 PNG (без спойлеров)</button>
+        <button type="button" class="btn-ghost" data-action="copy-ballot">Скопировать текст</button>
         <button type="button" class="btn-ghost" data-action="reset-votes">Сбросить выбор</button>
       </div>
     </div>
   </div>
 
-  <div class="toast" id="toast">Скопировано в буфер обмена</div>
+  <div class="toast" id="toast">Готово</div>
 
   <script>
-    // =========================================================================
-    // ПРЯМАЯ ОТПРАВКА В GOOGLE ТАБЛИЦУ ЧЕРЕЗ APPS SCRIPT (КЧАУ АЭС)
-    // =========================================================================
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwcciHRRNYo98SgBYLDGsQ8NwhH5pGuFfpnNpGR2CXF4mRUID1bkIdDYjsrEmDZ3eeA/exec';
 
     const NOMINATIONS = [
       {
         id: 'slay_king',
-        tag: 'Главная мужская номинация',
+        tag: 'Главная мужская',
         title: 'SLAY KING',
         desc: 'Абсолютный главный герой 9УФ — харизма, стиль и авторитет на всех этажах.',
+        palette: ['#f59e0b', '#ef4444', '#fde047', '245, 158, 11'],
         nominees: [
-          { id: 'sk_1', name: 'Артём Волков', meta: '11 «А» класс', quote: '«Заходит в кабинет так, будто звонок прозвенел специально для него»', avatar: '👑' },
-          { id: 'sk_2', name: 'Даниил Морозов', meta: '10 «Б» класс', quote: '«Знает всех от вахтёра до завуча и решает любой вопрос за перемену»', avatar: '⚡' },
-          { id: 'sk_3', name: 'Егор Сафонов', meta: '11 «В» класс', quote: '«Не учил билеты с 8 класса, но всегда выходит к доске с уверенностью на 100%»', avatar: '🔥' }
+          { id: 'sk_1', name: 'Максим Пижанов', meta: '9УФ класс', avatar: '👑' },
+          { id: 'sk_2', name: 'Виталий Борисов', meta: '9УФ класс', avatar: '🔥' },
+          { id: 'sk_3', name: 'Степан Шадловский', meta: '9УФ класс', avatar: '⚡' }
         ]
       },
       {
         id: 'slay_queen',
-        tag: 'Главная женская номинация',
+        tag: 'Главная женская',
         title: 'SLAY QUEEN',
-        desc: 'Икона стиля, энергии и вайба, которая превращает обычный школьный день в показ мод.',
+        desc: 'Икона стиля, энергии и вайба, которая превращает школьный день в показ мод.',
+        palette: ['#ec4899', '#f43f5e', '#f9a8d4', '236, 72, 153'],
         nominees: [
-          { id: 'sq_1', name: 'София Лебедева', meta: '11 «А» класс', quote: '«Её аутфиты обсуждают чаще, чем расписание на завтра»', avatar: '💎' },
-          { id: 'sq_2', name: 'Валерия Орлова', meta: '10 «А» класс', quote: '«Организует любое мероприятие так, что завидует весь район»', avatar: '✨' },
-          { id: 'sq_3', name: 'Полина Громова', meta: '11 «Б» класс', quote: '«Появляется ко второму уроку с айс-латте и всё равно получает пятёрку»', avatar: '🦋' }
+          { id: 'sq_1', name: 'София Саух', meta: '9УФ класс', avatar: '💎' },
+          { id: 'sq_2', name: 'Ульяна Булгакова', meta: '9УФ класс', avatar: '✨' },
+          { id: 'sq_3', name: 'Василиса Осокина', meta: '9УФ класс', avatar: '🦋' }
         ]
       },
       {
         id: 'couple',
         tag: 'Романтика года',
         title: 'Пара года',
-        desc: 'Главная пара 9УФ, за развитием сюжета которой следят внимательнее, чем за сериалами.',
+        desc: 'Главная пара, за развитием сюжета которой следят внимательнее, чем за сериалами.',
+        palette: ['#f43f5e', '#fb7185', '#f59e0b', '244, 63, 94'],
         nominees: [
-          { id: 'cp_1', name: 'Макс и Алина', meta: '9УФ класс', quote: '«Вместе прогуливают физру, вместе тащат олимпиады и всегда на одной волне»', avatar: '🫶' },
-          { id: 'cp_2', name: 'Кирилл и Даша', meta: '9УФ класс', quote: '«Сидят за одной партой и понимают друг друга без слов»', avatar: '💫' },
-          { id: 'cp_3', name: 'Никита и Катя', meta: '9УФ класс', quote: '«Их совместные фото в коридоре собирают больше реакций, чем новости об отмене уроков»', avatar: '❤️‍🔥' }
+          { id: 'cp_1', name: 'Рита и Владимир', meta: 'Пара года', avatar: '🫶' },
+          { id: 'cp_2', name: 'София и Степан', meta: '9УФ класс', avatar: '💫' }
         ]
       },
       {
         id: 'duo',
         tag: 'Лучшая связка',
         title: 'Дуэт года',
-        desc: 'Неразлучные бро или подруги 9УФ, которые всегда двигаются вместе и разрывают любую движуху.',
+        desc: 'Неразлучные бро или подруги 9УФ, которые всегда двигаются вместе.',
+        palette: ['#8b5cf6', '#38bdf8', '#c084fc', '139, 92, 246'],
         nominees: [
-          { id: 'du_1', name: 'Артём и Даниил', meta: '9УФ класс', quote: '«Если натворили дел на перемене — значит, оба были в деле»', avatar: '🤝' },
-          { id: 'du_2', name: 'София и Лера', meta: '9УФ класс', quote: '«Понимают друг друга с полувзгляда даже на самой скучной контрольной»', avatar: '👯‍♀️' },
-          { id: 'du_3', name: 'Илья и Глеб', meta: '9УФ класс', quote: '«Главный комедийный тандем задней парты»', avatar: '🔥' }
+          { id: 'du_1', name: 'Максим и Виталий', meta: '9УФ класс', avatar: '🤝' },
+          { id: 'du_2', name: 'Ульяна и Василиса', meta: '9УФ класс', avatar: '👯‍♀️' }
         ]
       },
       {
@@ -1153,10 +1306,10 @@
         tag: 'Мода и эстетика',
         title: 'Стиль года',
         desc: 'Человек, который обошёл дресс-код и задал тренды всего 9УФ.',
+        palette: ['#06b6d4', '#3b82f6', '#a855f7', '6, 182, 212'],
         nominees: [
-          { id: 'st_1', name: 'Марк Соколов', meta: '10 «В» класс', quote: '«Даже сменку носит так, будто это лимитированный дроп»', avatar: '🕶️' },
-          { id: 'st_2', name: 'Алиса Чернова', meta: '11 «Б» класс', quote: '«Ни одного повторяющегося лука за две четверти»', avatar: '🖤' },
-          { id: 'st_3', name: 'Тимур Хасанов', meta: '9 «Б» класс', quote: '«Превратил школьный пиджак в элемент высокой моды»', avatar: '🧥' }
+          { id: 'st_1', name: 'Николай Кочетов', meta: '9УФ класс', avatar: '🕶️' },
+          { id: 'st_2', name: 'Дмитрий Чернокнижников', meta: '9УФ класс', avatar: '🧥' }
         ]
       },
       {
@@ -1164,10 +1317,11 @@
         tag: 'Юмор и цитаты',
         title: 'Мем-машина',
         desc: 'Главный генератор локальных шуток, стикеров и легендарных фраз на уроках.',
+        palette: ['#facc15', '#f97316', '#ec4899', '249, 115, 22'],
         nominees: [
-          { id: 'mm_1', name: 'Илья Ковалёв', meta: '10 «А» класс', quote: '«Его фразы уходят в народ быстрее, чем домашнее задание в электронный дневник»', avatar: '🤡' },
-          { id: 'mm_2', name: 'Глеб Зайцев', meta: '11 «В» класс', quote: '«Может разрядить обстановку даже перед самой жёсткой контрольной»', avatar: '🎭' },
-          { id: 'mm_3', name: 'Ксюша Белова', meta: '9 «А» класс', quote: '«Автор 90% стикерпака в чате 9УФ»', avatar: '😂' }
+          { id: 'mm_1', name: 'Илья Глиник', meta: '9УФ класс', avatar: '🤡' },
+          { id: 'mm_2', name: 'Степан Шадловский', meta: '9УФ класс', avatar: '🎭' },
+          { id: 'mm_3', name: 'София Саух', meta: '9УФ класс', avatar: '😂' }
         ]
       },
       {
@@ -1175,21 +1329,10 @@
         tag: 'Интеллект и олимпиады',
         title: 'Сверхразум',
         desc: 'Тот, у кого списывает весь 9УФ, а учителя ставят в пример на педсовете.',
+        palette: ['#6366f1', '#22d3ee', '#818cf8', '99, 102, 241'],
         nominees: [
-          { id: 'br_1', name: 'Андрей Мельников', meta: '11 «А» класс', quote: '«Решает вариант ЕГЭ в уме, пока остальные только подписывают бланк»', avatar: '🧠' },
-          { id: 'br_2', name: 'Елизавета Новикова', meta: '10 «Б» класс', quote: '«Призёр всего, что вообще можно выиграть в этом учебном году»', avatar: '🏆' },
-          { id: 'br_3', name: 'Роман Титов', meta: '11 «Б» класс', quote: '«Объясняет тему за 3 минуты перед уроком лучше, чем учебник»', avatar: '📐' }
-        ]
-      },
-      {
-        id: 'speedrun',
-        tag: 'Тайм-менеджмент 99 lvl',
-        title: 'Спидраннер дедлайнов',
-        desc: 'Делает проект за 15 минут до сдачи и защищает его на максимальный балл.',
-        nominees: [
-          { id: 'sp_1', name: 'Денис Крылов', meta: '10 «В» класс', quote: '«Сдаёт презентацию, доделанную прямо на перемене с телефона»', avatar: '⏱️' },
-          { id: 'sp_2', name: 'Мария Фролова', meta: '11 «А» класс', quote: '«Пишет сочинение за 20 минут и получает зачёт по всем критериям»', avatar: '🚀' },
-          { id: 'sp_3', name: 'Влад Кузнецов', meta: '9 «Б» класс', quote: '«Мастер режима "сейчас всё будет" за 3 минуты до звонка»', avatar: '💨' }
+          { id: 'br_1', name: 'Артём Кулешов', meta: '9УФ класс', avatar: '🧠' },
+          { id: 'br_2', name: 'Степан Шадловский', meta: '9УФ класс', avatar: '📐' }
         ]
       },
       {
@@ -1197,10 +1340,11 @@
         tag: 'Стелс-режим',
         title: 'Человек-невидимка',
         desc: 'Числится в журнале, но увидеть его в 9УФ — редкая удача и квест.',
+        palette: ['#64748b', '#38bdf8', '#94a3b8', '100, 116, 139'],
         nominees: [
-          { id: 'ph_1', name: 'Саша Воронов', meta: '11 «В» класс', quote: '«Когда он приходит в школу, одноклассники просят сфоткаться на память»', avatar: '👻' },
-          { id: 'ph_2', name: 'Ника Попова', meta: '10 «А» класс', quote: '«Появляется только в дни контрольных, пишет на 5 и снова исчезает»', avatar: '🌫️' },
-          { id: 'ph_3', name: 'Олег Степанов', meta: '11 «Б» класс', quote: '«Его портфель видели чаще, чем его самого»', avatar: '🕵️' }
+          { id: 'ph_1', name: 'Владимир Суслов', meta: '9УФ класс', avatar: '👻' },
+          { id: 'ph_2', name: 'Николай Кочетов', meta: '9УФ класс', avatar: '🌫️' },
+          { id: 'ph_3', name: 'Дмитрий Чернокнижников', meta: '9УФ класс', avatar: '🕵️' }
         ]
       },
       {
@@ -1208,45 +1352,132 @@
         tag: 'Душа компании',
         title: 'Человек-вайб',
         desc: 'С этим человеком любая очередь в столовой превращается в праздник.',
+        palette: ['#10b981', '#22d3ee', '#a855f7', '16, 185, 129'],
         nominees: [
-          { id: 'vb_1', name: 'Дима Соловьёв', meta: '10 «Б» класс', quote: '«Дружит со всем 9УФ сразу и заряжает позитивом с 8:30 утра»', avatar: '🎧' },
-          { id: 'vb_2', name: 'Аня Киселёва', meta: '9 «А» класс', quote: '«С ней невозможно поссориться или загрустить даже в понедельник»', avatar: '🌈' },
-          { id: 'vb_3', name: 'Лёша Макаров', meta: '11 «А» класс', quote: '«Главный диджей и душа любой школьной тусовки»', avatar: '🔊' }
+          { id: 'vb_1', name: 'Олег Ендалов (Орех)', meta: '9УФ класс', avatar: '🎧' },
+          { id: 'vb_2', name: 'Артём Кулешов', meta: '9УФ класс', avatar: '🌈' },
+          { id: 'vb_3', name: 'Даниил Долгих', meta: '9УФ класс', avatar: '🔊' }
         ]
       },
       {
         id: 'sport',
         tag: 'Абсолютная форма',
         title: 'Машина спорта',
-        desc: 'Главный атлет 9УФ — живёт на тренировках, бьёт все рекорды и не устаёт даже после сдвоенной физры.',
+        desc: 'Главный атлет 9УФ — живёт на тренировках и не устаёт после сдвоенной физры.',
+        palette: ['#22c55e', '#84cc16', '#06b6d4', '34, 197, 94'],
         nominees: [
-          { id: 'sr_1', name: 'Матвей Егоров', meta: '11 «Б» класс', quote: '«Сдаёт нормативы так, будто готовится к Олимпиаде»', avatar: '🏅' },
-          { id: 'sr_2', name: 'Вика Тарасова', meta: '10 «А» класс', quote: '«Капитан, за которым команда идёт до победного гола»', avatar: '🔥' },
-          { id: 'sr_3', name: 'Арсений Беляев', meta: '9 «Б» класс', quote: '«Единственный, кто радуется кроссу на физкультуре»', avatar: '⚡' }
+          { id: 'sr_1', name: 'Максим Пижанов', meta: '9УФ класс', avatar: '🏅' },
+          { id: 'sr_2', name: 'Олег Ендалов (Орех)', meta: '9УФ класс', avatar: '🔥' },
+          { id: 'sr_3', name: 'Тимофей Фыряев', meta: '9УФ класс', avatar: '⚡' }
         ]
       },
       {
         id: 'zavoz',
         tag: 'Главное событие',
         title: 'Завоз года',
-        desc: 'Самый эпичный поступок, пранк или момент, который будут вспоминать даже на выпускном.',
+        desc: 'Самый эпичный поступок, пранк или момент, который будут вспоминать на выпускном.',
+        palette: ['#a855f7', '#ec4899', '#38bdf8', '168, 85, 247'],
         nominees: [
-          { id: 'zv_1', name: 'Концерт на большой перемене', meta: '11 параллель', quote: '«Когда весь холл пел хором так, что слышно было на улице»', avatar: '🎤' },
-          { id: 'zv_2', name: 'День самоуправления 2026', meta: 'Сборная старшеклассников', quote: '«Уроки, которые запомнились круче любого квеста»', avatar: '🛸' },
-          { id: 'zv_3', name: 'Ночной монтаж видео ко дню 9УФ', meta: 'Медиа-команда', quote: '«Сдали ролик за 4 минуты до линейки и взорвали зал»', avatar: '💥' }
+          { id: 'zv_1', name: 'Илья Глиник', meta: '9УФ класс', avatar: '🎤' },
+          { id: 'zv_2', name: 'Степан Шадловский', meta: '9УФ класс', avatar: '🛸' },
+          { id: 'zv_3', name: 'София Саух', meta: '9УФ класс', avatar: '💥' }
         ]
       }
     ];
 
-    const STORAGE_KEY = '9uf_slay_2026_v9';
+    const RANKS = [
+      '🏆 Дипломат КЧАУ АЭС',
+      '⚡ Эксперт по завозам',
+      '👑 Повелитель бюллетеня',
+      '💎 Главный эстет 9УФ',
+      '🎭 Хранитель легенд'
+    ];
+
+    const STORAGE_KEY = '9uf_slay_2026_v12';
     let state = {
       votes: {},
       customDrafts: {},
       voterName: '',
       submitted: false,
       activeIndex: 0,
-      viewMode: 'single'
+      viewMode: 'single',
+      autoNext: true,
+      theme: 'dark'
     };
+
+    function haptic(ms = 14) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    }
+
+    function applyPalette(idx) {
+      const nom = NOMINATIONS[idx] || NOMINATIONS[0];
+      const p = nom.palette;
+      const root = document.documentElement.style;
+      root.setProperty('--accent-1', p[0]);
+      root.setProperty('--accent-2', p[1]);
+      root.setProperty('--accent-3', p[2]);
+      root.setProperty('--accent-rgb', p[3]);
+    }
+
+    function applyTheme(t) {
+      state.theme = t;
+      document.documentElement.setAttribute('data-theme', t);
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = t === 'dark' ? '☀️' : '🌙';
+    }
+
+    // CONFETTI
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRaf = null;
+
+    function launchConfetti(count = 95) {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ['#22d3ee', '#a855f7', '#ec4899', '#4ade80', '#facc15', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+          y: confettiCanvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 15,
+          vy: -Math.random() * 14 - 4,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+      if (!confettiRaf) animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.38;
+        p.rot += p.vRot;
+        p.life -= 0.012;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot * Math.PI / 180);
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        cCtx.restore();
+      });
+      confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 20);
+      if (confettiParticles.length > 0) {
+        confettiRaf = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRaf = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
 
     function loadState() {
       try {
@@ -1258,9 +1489,12 @@
             state.customDrafts = parsed.customDrafts || {};
             state.voterName = parsed.voterName || '';
             state.submitted = Boolean(parsed.submitted);
+            if (typeof parsed.autoNext === 'boolean') state.autoNext = parsed.autoNext;
+            if (parsed.theme === 'light' || parsed.theme === 'dark') state.theme = parsed.theme;
           }
         }
       } catch (e) {}
+      applyTheme(state.theme);
     }
 
     function saveState() {
@@ -1269,7 +1503,9 @@
           votes: state.votes,
           customDrafts: state.customDrafts,
           voterName: state.voterName,
-          submitted: state.submitted
+          submitted: state.submitted,
+          autoNext: state.autoNext,
+          theme: state.theme
         }));
       } catch (e) {}
     }
@@ -1287,9 +1523,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(function() {
-        el.classList.remove('show');
-      }, 2200);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function updateProgress() {
@@ -1299,15 +1533,27 @@
 
       document.getElementById('headerCounter').textContent = count + ' из ' + total;
       document.getElementById('dockBadge').textContent = count + '/' + total;
-      document.getElementById('dockLabel').textContent = 'Выбрано: ' + count + ' из ' + total + ' номинаций';
+      document.getElementById('dockLabel').textContent = count === total
+        ? 'Всё готово! Отправляй голос'
+        : 'Выбрано: ' + count + ' из ' + total;
       document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('sectionHeading').textContent = 'Номинации (' + total + ')';
+      document.getElementById('certEdition').textContent = 'Тираж • ' + total + ' экземпляров';
+
+      const autoBtn = document.getElementById('btnAutoNext');
+      if (autoBtn) {
+        autoBtn.classList.toggle('on', state.autoNext);
+        autoBtn.textContent = state.autoNext ? '⚡ Авто' : 'Авто выкл';
+      }
+      const hint = document.getElementById('swipeHint');
+      if (hint) hint.classList.toggle('show', state.viewMode === 'single');
     }
 
     function renderTabs() {
       const container = document.getElementById('tabsContainer');
       container.style.display = state.viewMode === 'single' ? 'flex' : 'none';
 
-      container.innerHTML = NOMINATIONS.map(function(nom, idx) {
+      container.innerHTML = NOMINATIONS.map((nom, idx) => {
         const isVoted = Boolean(state.votes[nom.id]);
         const isActive = idx === state.activeIndex;
         return (
@@ -1317,40 +1563,39 @@
           '</button>'
         );
       }).join('');
+
+      const activeTab = container.querySelector('.tab-btn.active');
+      if (activeTab) {
+        activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     }
 
     function renderNominations() {
       const container = document.getElementById('nominationsContainer');
       const list = state.viewMode === 'all'
-        ? NOMINATIONS.map(function(n, i) { return { nom: n, idx: i }; })
+        ? NOMINATIONS.map((n, i) => ({ nom: n, idx: i }))
         : [{ nom: NOMINATIONS[state.activeIndex], idx: state.activeIndex }];
 
-      container.innerHTML = list.map(function(item) {
+      container.innerHTML = list.map(item => {
         const nom = item.nom;
         const idx = item.idx;
         const currentVote = state.votes[nom.id];
         const draftValue = state.customDrafts[nom.id] || (currentVote && currentVote.type === 'custom' ? currentVote.label : '');
         const isCustomSelected = currentVote && currentVote.type === 'custom';
 
-        const cardsHtml = nom.nominees.map(function(person) {
+        const cardsHtml = nom.nominees.map(person => {
           const isSelected = currentVote && currentVote.type === 'preset' && currentVote.id === person.id;
-          const isImg = typeof person.avatar === 'string' && (person.avatar.indexOf('http') === 0 || person.avatar.indexOf('/') !== -1);
-          const visualInner = isImg
-            ? '<img class="card-avatar-img" src="' + escapeHtml(person.avatar) + '" alt="' + escapeHtml(person.name) + '">'
-            : '<div class="card-avatar-emoji">' + escapeHtml(person.avatar) + '</div>';
-
           return (
             '<article class="card ' + (isSelected ? 'selected' : '') + '">' +
               '<div>' +
                 '<div class="card-visual">' +
                   '<span class="card-meta-pill">' + escapeHtml(person.meta) + '</span>' +
-                  visualInner +
+                  '<div class="card-avatar-emoji">' + escapeHtml(person.avatar) + '</div>' +
                 '</div>' +
                 '<h3 class="card-name">' + escapeHtml(person.name) + '</h3>' +
-                '<p class="card-quote">' + escapeHtml(person.quote) + '</p>' +
               '</div>' +
               '<button type="button" class="vote-btn" data-action="vote-preset" data-nom-id="' + nom.id + '" data-person-id="' + person.id + '">' +
-                (isSelected ? 'ГОЛОС ЗАСЧИТАН ✓' : 'ОТДАТЬ ГОЛОС') +
+                (isSelected ? 'ЗАСЧИТАНО ✓' : 'ГОЛОСОВАТЬ') +
               '</button>' +
             '</article>'
           );
@@ -1361,21 +1606,20 @@
             '<div>' +
               '<div class="custom-visual">' +
                 '<span class="custom-badge">СВОЙ КАНДИДАТ</span>' +
-                '<span style="font-size: 28px;">✍️</span>' +
+                '<span style="font-size: 26px;">✍️</span>' +
               '</div>' +
-              '<h3 class="card-name">+ Свой вариант</h3>' +
-              '<p class="card-quote" style="margin-bottom: 12px;">Впиши имя, дуэт или @ник своего фаворита</p>' +
-              '<input type="text" class="custom-input" id="input_' + nom.id + '" data-nom-id="' + nom.id + '" placeholder="Имя, фамилия или @ник *" value="' + escapeHtml(draftValue) + '" />' +
+              '<h3 class="card-name" style="margin-bottom: 12px;">+ Свой вариант</h3>' +
+              '<input type="text" class="custom-input" id="input_' + nom.id + '" data-nom-id="' + nom.id + '" placeholder="Имя или @ник *" value="' + escapeHtml(draftValue) + '" />' +
             '</div>' +
             '<button type="button" class="custom-submit" data-action="vote-custom" data-nom-id="' + nom.id + '">' +
-              (isCustomSelected ? 'СВОЙ ВАРИАНТ ЗАСЧИТАН ✓' : 'ВЫБРАТЬ СВОЙ ВАРИАНТ') +
+              (isCustomSelected ? 'ЗАСЧИТАНО ✓' : 'ВЫБРАТЬ СВОЙ') +
             '</button>' +
           '</article>';
 
         const navHtml = state.viewMode === 'single'
           ? '<div class="nom-nav">' +
-              '<button type="button" class="nav-arrow" data-action="prev-tab" title="Предыдущая">←</button>' +
-              '<button type="button" class="nav-arrow" data-action="next-tab" title="Следующая">→</button>' +
+              '<button type="button" class="nav-arrow" data-action="prev-tab" title="Назад">←</button>' +
+              '<button type="button" class="nav-arrow" data-action="next-tab" title="Дальше">→</button>' +
             '</div>'
           : '';
 
@@ -1400,23 +1644,23 @@
 
     function renderBallotModal() {
       const voterInput = document.getElementById('voterNameInput');
-      if (voterInput) {
-        voterInput.value = state.voterName || '';
-      }
+      if (voterInput) voterInput.value = state.voterName || '';
+
       const banner = document.getElementById('submitStatusBanner');
       const submitBtn = document.getElementById('btnSubmitForm');
-      if (banner) {
-        banner.style.display = state.submitted ? 'block' : 'none';
+      if (banner) banner.style.display = state.submitted ? 'block' : 'none';
+      if (submitBtn) submitBtn.textContent = state.submitted ? 'Голос уже отправлен ✓' : 'Отправить голос в базу';
+
+      const rankEl = document.getElementById('voterRankBadge');
+      const count = Object.keys(state.votes).length;
+      if (rankEl) {
+        rankEl.textContent = count === 0
+          ? '✨ Начни голосование'
+          : RANKS[count % RANKS.length];
       }
-      if (submitBtn) {
-        submitBtn.textContent = state.submitted ? 'Голос уже отправлен ✓' : 'Отправить голос в базу';
-      }
-      const previewEl = document.getElementById('ballotTextPreview');
-      if (previewEl) {
-        previewEl.value = buildBallotText();
-      }
+
       const listEl = document.getElementById('ballotList');
-      listEl.innerHTML = NOMINATIONS.map(function(nom) {
+      listEl.innerHTML = NOMINATIONS.map(nom => {
         const v = state.votes[nom.id];
         if (!v) {
           return (
@@ -1426,11 +1670,10 @@
             '</div>'
           );
         }
-        const suffix = v.type === 'custom' ? ' [Свой вариант]' : '';
         return (
           '<div class="ballot-row">' +
             '<span class="ballot-cat">' + escapeHtml(nom.title) + '</span>' +
-            '<span class="ballot-val">' + escapeHtml(v.label) + suffix + '</span>' +
+            '<span class="ballot-val">' + escapeHtml(v.label) + (v.type === 'custom' ? ' ✍️' : '') + '</span>' +
           '</div>'
         );
       }).join('');
@@ -1441,159 +1684,264 @@
       const lines = ['🏆 МОЙ БЮЛЛЕТЕНЬ — 9УФ SLAY AWARDS 2026 (КЧАУ АЭС)'];
       if (who) lines.push('От: ' + who);
       lines.push('');
-      NOMINATIONS.forEach(function(nom, i) {
+      NOMINATIONS.forEach((nom, i) => {
         const v = state.votes[nom.id];
-        const choice = v
-          ? v.label + (v.type === 'custom' ? ' [Свой вариант]' : '')
-          : '— (пропущено)';
+        const choice = v ? v.label + (v.type === 'custom' ? ' [Свой]' : '') : '—';
         lines.push((i + 1) + '. ' + nom.title + ': ' + choice);
       });
       return lines.join('\n');
     }
 
+    // PNG STORY CARD GENERATOR
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function downloadBallotPNG(hideNames) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1480;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#07060d';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Gradient blobs
+      const g1 = ctx.createRadialGradient(180, 220, 40, 180, 220, 560);
+      g1.addColorStop(0, 'rgba(168, 85, 247, 0.55)');
+      g1.addColorStop(1, 'transparent');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, 1080, 1480);
+
+      const g2 = ctx.createRadialGradient(900, 1180, 40, 900, 1180, 580);
+      g2.addColorStop(0, 'rgba(236, 72, 153, 0.48)');
+      g2.addColorStop(1, 'transparent');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, 1080, 1480);
+
+      // Glass frame
+      roundRect(ctx, 56, 56, 968, 1368, 48);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      ctx.stroke();
+
+      // Header
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '800 24px Montserrat, sans-serif';
+      ctx.fillText('КЧАУ АЭС • ОФИЦИАЛЬНОЕ ГОЛОСОВАНИЕ', 110, 140);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 56px Unbounded, Montserrat, sans-serif';
+      ctx.fillText('9УФ SLAY', 110, 220);
+      ctx.fillText('AWARDS 2026', 110, 286);
+
+      if (hideNames) {
+        roundRect(ctx, 110, 400, 860, 760, 38);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.font = '140px sans-serif';
+        ctx.fillText('🏆', 540, 640);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 50px Unbounded, sans-serif';
+        ctx.fillText('Я ПРОГОЛОСОВАЛ(А)', 540, 780);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        ctx.font = '600 30px Montserrat, sans-serif';
+        ctx.fillText('Имена победителей узнаем на церемонии', 540, 850);
+        ctx.fillStyle = '#4ade80';
+        ctx.font = '800 28px Unbounded, sans-serif';
+        ctx.fillText(Object.keys(state.votes).length + ' / ' + NOMINATIONS.length + ' НОМИНАЦИЙ', 540, 940);
+        ctx.textAlign = 'left';
+      } else {
+        let y = 370;
+        NOMINATIONS.forEach((nom, i) => {
+          const v = state.votes[nom.id];
+          roundRect(ctx, 106, y, 868, 72, 20);
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.58)';
+          ctx.font = '700 22px Montserrat, sans-serif';
+          ctx.fillText((i + 1) + '. ' + nom.title, 134, y + 44);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = v ? '#ffffff' : 'rgba(255,255,255,0.35)';
+          ctx.font = '800 23px Montserrat, sans-serif';
+          ctx.fillText(v ? v.label : '—', 944, y + 44);
+          ctx.textAlign = 'left';
+          y += 86;
+        });
+      }
+
+      const who = (state.voterName || '').trim();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.font = '700 26px Montserrat, sans-serif';
+      ctx.fillText(who ? 'Бюллетень: ' + who : '9УФ SLAY AWARDS • 2026', 110, 1350);
+
+      const link = document.createElement('a');
+      link.download = hideNames ? '9uf-slay-2026-voted.png' : '9uf-slay-2026-ballot.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Картинка сохранена 📸');
+    }
+
     function renderAll() {
+      applyPalette(state.activeIndex);
       updateProgress();
       renderTabs();
       renderNominations();
     }
 
-    document.addEventListener('input', function(e) {
+    function checkAllDone() {
+      if (Object.keys(state.votes).length === NOMINATIONS.length) {
+        launchConfetti(90);
+        haptic(25);
+        showToast('Все 11 выбраны! Жми «Готово» 🎉');
+      }
+    }
+
+    // EVENTS
+    document.addEventListener('input', e => {
       if (!e.target) return;
       if (e.target.id === 'voterNameInput') {
         state.voterName = e.target.value;
         saveState();
-        const previewEl = document.getElementById('ballotTextPreview');
-        if (previewEl) previewEl.value = buildBallotText();
         return;
       }
       if (e.target.classList && e.target.classList.contains('custom-input')) {
-        const nomId = e.target.getAttribute('data-nom-id');
-        state.customDrafts[nomId] = e.target.value;
+        state.customDrafts[e.target.getAttribute('data-nom-id')] = e.target.value;
         saveState();
       }
     });
 
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', e => {
       const target = e.target.closest('[data-action]');
       if (!target) return;
-
       const action = target.getAttribute('data-action');
 
-      if (action === 'scroll-vote') {
+      if (action === 'toggle-theme') {
+        haptic(10);
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        saveState();
+      } else if (action === 'toggle-auto') {
+        haptic(10);
+        state.autoNext = !state.autoNext;
+        saveState();
+        updateProgress();
+        showToast(state.autoNext ? 'Автопереход включён' : 'Автопереход выключен');
+      } else if (action === 'scroll-vote') {
         document.getElementById('votingSection').scrollIntoView({ behavior: 'smooth' });
       } else if (action === 'set-view') {
+        haptic(10);
         state.viewMode = target.getAttribute('data-mode');
         document.getElementById('btnViewSingle').classList.toggle('active', state.viewMode === 'single');
         document.getElementById('btnViewAll').classList.toggle('active', state.viewMode === 'all');
         renderAll();
+      } else if (action === 'random-fill') {
+        let filled = 0;
+        NOMINATIONS.forEach(nom => {
+          if (!state.votes[nom.id] && nom.nominees.length > 0) {
+            const pick = nom.nominees[Math.floor(Math.random() * nom.nominees.length)];
+            state.votes[nom.id] = { type: 'preset', id: pick.id, label: pick.name };
+            filled++;
+          }
+        });
+        if (!filled) {
+          showToast('Все номинации уже заполнены!');
+        } else {
+          haptic(20);
+          saveState();
+          renderAll();
+          launchConfetti(65);
+          showToast('Случайно выбрано: ' + filled);
+        }
       } else if (action === 'select-tab') {
+        haptic(8);
         state.activeIndex = Number(target.getAttribute('data-index'));
         renderAll();
       } else if (action === 'prev-tab') {
+        haptic(8);
         state.activeIndex = (state.activeIndex - 1 + NOMINATIONS.length) % NOMINATIONS.length;
         renderAll();
       } else if (action === 'next-tab') {
+        haptic(8);
         state.activeIndex = (state.activeIndex + 1) % NOMINATIONS.length;
         renderAll();
       } else if (action === 'vote-preset') {
         const nomId = target.getAttribute('data-nom-id');
         const personId = target.getAttribute('data-person-id');
-        const nom = NOMINATIONS.find(function(n) { return n.id === nomId; });
-        const person = nom && nom.nominees.find(function(p) { return p.id === personId; });
+        const nom = NOMINATIONS.find(n => n.id === nomId);
+        const person = nom && nom.nominees.find(p => p.id === personId);
         if (!person) return;
 
-        state.votes[nomId] = {
-          type: 'preset',
-          id: person.id,
-          label: person.name + ' (' + person.meta + ')'
-        };
+        haptic(15);
+        const wasEmpty = !state.votes[nomId];
+        state.votes[nomId] = { type: 'preset', id: person.id, label: person.name };
         saveState();
         renderAll();
         showToast('Голос за: ' + person.name);
+        if (wasEmpty) checkAllDone();
+
+        if (state.autoNext && state.viewMode === 'single' && state.activeIndex < NOMINATIONS.length - 1) {
+          setTimeout(() => {
+            state.activeIndex++;
+            renderAll();
+          }, 420);
+        }
       } else if (action === 'vote-custom') {
         const nomId = target.getAttribute('data-nom-id');
         const inputEl = document.getElementById('input_' + nomId);
         const val = (inputEl ? inputEl.value : state.customDrafts[nomId] || '').trim();
         if (!val) {
-          showToast('Сначала впиши имя или @ник кандидата');
+          showToast('Впиши имя или @ник кандидата');
           if (inputEl) inputEl.focus();
           return;
         }
+        haptic(15);
+        const wasEmpty = !state.votes[nomId];
         state.customDrafts[nomId] = val;
-        state.votes[nomId] = {
-          type: 'custom',
-          label: val
-        };
+        state.votes[nomId] = { type: 'custom', label: val };
         saveState();
         renderAll();
-        showToast('Свой вариант засчитан: ' + val);
+        showToast('Засчитано: ' + val);
+        if (wasEmpty) checkAllDone();
       } else if (action === 'open-modal') {
+        haptic(10);
         renderBallotModal();
         document.getElementById('ballotModal').classList.add('open');
       } else if (action === 'close-modal') {
         document.getElementById('ballotModal').classList.remove('open');
       } else if (action === 'close-modal-bg' && e.target.id === 'ballotModal') {
         document.getElementById('ballotModal').classList.remove('open');
+      } else if (action === 'download-card') {
+        downloadBallotPNG(target.getAttribute('data-spoiler') === 'true');
       } else if (action === 'copy-ballot') {
         const text = buildBallotText();
-        const previewEl = document.getElementById('ballotTextPreview');
-        if (previewEl) previewEl.value = text;
-
-        function fallbackCopy() {
-          try {
-            if (previewEl) {
-              previewEl.focus();
-              previewEl.select();
-              previewEl.setSelectionRange(0, previewEl.value.length);
-              const ok = document.execCommand('copy');
-              if (ok) {
-                showToast('Бюллетень скопирован ✓');
-                return;
-              }
-            }
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.setAttribute('readonly', '');
-            ta.style.position = 'fixed';
-            ta.style.top = '0';
-            ta.style.left = '0';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.focus();
-            ta.select();
-            ta.setSelectionRange(0, ta.value.length);
-            const ok2 = document.execCommand('copy');
-            document.body.removeChild(ta);
-            if (ok2) {
-              showToast('Бюллетень скопирован ✓');
-            } else {
-              if (previewEl) {
-                previewEl.focus();
-                previewEl.select();
-              }
-              showToast('Текст выделен — нажми «Копировать»');
-            }
-          } catch (err) {
-            if (previewEl) {
-              previewEl.focus();
-              previewEl.select();
-            }
-            showToast('Текст выделен — нажми «Копировать»');
-          }
-        }
-
-        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text)
-            .then(function() { showToast('Бюллетень скопирован ✓'); })
-            .catch(function() { fallbackCopy(); });
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast('Скопировано ✓')).catch(() => showToast('Не удалось скопировать'));
         } else {
-          fallbackCopy();
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Скопировано ✓');
         }
       } else if (action === 'submit-google-form') {
         const voterInput = document.getElementById('voterNameInput');
         const voter = (voterInput ? voterInput.value : state.voterName || '').trim();
         if (!voter) {
-          showToast('Впиши своё имя или @ник перед отправкой');
+          showToast('Впиши своё имя или @ник');
           if (voterInput) voterInput.focus();
           return;
         }
@@ -1602,41 +1950,37 @@
           return;
         }
         if (state.submitted) {
-          showToast('Ты уже отправил голос с этого устройства ✓');
+          showToast('Ты уже отправил голос ✓');
           return;
         }
 
-        const submitBtn = document.getElementById('btnSubmitForm');
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Отправка...';
-        }
+        const btn = document.getElementById('btnSubmitForm');
+        btn.disabled = true;
+        btn.textContent = 'Отправка...';
 
-        var payload = { voter: voter };
-        NOMINATIONS.forEach(function(nom) {
-          var v = state.votes[nom.id];
-          payload[nom.id] = v ? (v.label + (v.type === 'custom' ? ' [Свой вариант]' : '')) : '—';
+        const payload = { voter };
+        NOMINATIONS.forEach(nom => {
+          const v = state.votes[nom.id];
+          payload[nom.id] = v ? (v.label + (v.type === 'custom' ? ' [Свой]' : '')) : '—';
         });
 
         fetch(APPS_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
-        }).then(function() {
+        }).then(() => {
           state.voterName = voter;
           state.submitted = true;
           saveState();
           renderBallotModal();
+          launchConfetti(160);
+          haptic(30);
           showToast('Голос принят в таблицу КЧАУ АЭС ✓');
-        }).catch(function() {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Отправить голос в базу';
-          }
-          showToast('Ошибка сети — попробуй ещё раз или скопируй текстом');
+        }).catch(() => {
+          btn.disabled = false;
+          btn.textContent = 'Отправить голос в базу';
+          showToast('Ошибка сети — попробуй ещё раз');
         });
       } else if (action === 'reset-votes') {
         state.votes = {};
@@ -1645,22 +1989,54 @@
         saveState();
         renderAll();
         renderBallotModal();
-        showToast('Все голоса сброшены');
+        showToast('Голоса сброшены');
       }
     });
 
+    // SWIPE SUPPORT ON MOBILE
+    let touchStartX = 0;
+    const nomContainer = document.getElementById('nominationsContainer');
+    nomContainer.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    nomContainer.addEventListener('touchend', e => {
+      if (state.viewMode !== 'single') return;
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 65) {
+        haptic(10);
+        if (dx < 0) state.activeIndex = (state.activeIndex + 1) % NOMINATIONS.length;
+        else state.activeIndex = (state.activeIndex - 1 + NOMINATIONS.length) % NOMINATIONS.length;
+        renderAll();
+      }
+    }, { passive: true });
+
+    // HOLO CERT TILT & EASTER EGG
     const cert = document.getElementById('holoCert');
     if (cert) {
-      cert.addEventListener('mousemove', function(e) {
+      cert.addEventListener('mousemove', e => {
         const r = cert.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5;
         const y = (e.clientY - r.top) / r.height - 0.5;
-        cert.style.transform = 'rotateY(' + (x * 10) + 'deg) rotateX(' + (-y * 10) + 'deg)';
+        cert.style.transform = 'rotateY(' + (x * 12) + 'deg) rotateX(' + (-y * 12) + 'deg)';
       });
-      cert.addEventListener('mouseleave', function() {
+      cert.addEventListener('mouseleave', () => {
         cert.style.transform = 'rotateY(0deg) rotateX(0deg)';
       });
     }
+
+    let sealTaps = 0;
+    let sealTimer = null;
+    document.getElementById('easterSeal').addEventListener('click', () => {
+      sealTaps++;
+      haptic(12);
+      clearTimeout(sealTimer);
+      sealTimer = setTimeout(() => { sealTaps = 0; }, 1200);
+      if (sealTaps >= 5) {
+        sealTaps = 0;
+        launchConfetti(220);
+        showToast('💥 КЧАУ АЭС одобряет!');
+      }
+    });
 
     loadState();
     renderAll();
