@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>9УФ SLAY AWARDS 2026 — Голосование</title>
+  <title>9УФ AWARDS 2026 — Голосование</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
@@ -730,7 +730,6 @@
       background: var(--glass-bg-hover);
       border-color: rgba(var(--accent-rgb), 0.55);
     }
-    /* Material 3 Expressive shape morph when selected */
     .card.selected {
       border-radius: 38px 16px 38px 16px;
       border-color: var(--ok);
@@ -1140,8 +1139,8 @@
       <div class="brand">
         <div class="brand-icon">✦</div>
         <div>
-          <div class="brand-title">9УФ <span>SLAY</span></div>
-          <div class="brand-sub">AWARDS • 2026</div>
+          <div class="brand-title">9УФ <span>AWARDS</span></div>
+          <div class="brand-sub">КЧАУ АЭС • 2026</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1171,7 +1170,7 @@
 
       <div class="cert-wrap">
         <div class="certificate" id="holoCert">
-          <span class="cert-kicker">SLAY CERTIFICATE // 2026</span>
+          <span class="cert-kicker">AWARDS CERTIFICATE // 2026</span>
           <div class="cert-title">ГРАМОТА<br>ПОБЕДИТЕЛЯ</div>
           <div class="cert-box">
             <div class="cert-label">НАГРАЖДАЕТСЯ ЛЕГЕНДА 9УФ</div>
@@ -1258,7 +1257,7 @@
       {
         id: 'slay_king',
         tag: 'Главная мужская',
-        title: 'SLAY KING',
+        title: 'KING ГОДА',
         desc: 'Абсолютный главный герой 9УФ — харизма, стиль и авторитет на всех этажах.',
         palette: ['#f59e0b', '#ef4444', '#fde047', '245, 158, 11'],
         nominees: [
@@ -1270,7 +1269,7 @@
       {
         id: 'slay_queen',
         tag: 'Главная женская',
-        title: 'SLAY QUEEN',
+        title: 'QUEEN ГОДА',
         desc: 'Икона стиля, энергии и вайба, которая превращает школьный день в показ мод.',
         palette: ['#ec4899', '#f43f5e', '#f9a8d4', '236, 72, 153'],
         nominees: [
@@ -1393,7 +1392,7 @@
       '🎭 Хранитель легенд'
     ];
 
-    const STORAGE_KEY = '9uf_slay_2026_v12';
+    const STORAGE_KEY = '9uf_awards_2026_v13';
     let state = {
       votes: {},
       customDrafts: {},
@@ -1566,7 +1565,10 @@
 
       const activeTab = container.querySelector('.tab-btn.active');
       if (activeTab) {
-        activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        container.scrollTo({
+          left: activeTab.offsetLeft - container.clientWidth / 2 + activeTab.clientWidth / 2,
+          behavior: 'smooth'
+        });
       }
     }
 
@@ -1681,7 +1683,7 @@
 
     function buildBallotText() {
       const who = (state.voterName || '').trim();
-      const lines = ['🏆 МОЙ БЮЛЛЕТЕНЬ — 9УФ SLAY AWARDS 2026 (КЧАУ АЭС)'];
+      const lines = ['🏆 МОЙ БЮЛЛЕТЕНЬ — 9УФ AWARDS 2026 (КЧАУ АЭС)'];
       if (who) lines.push('От: ' + who);
       lines.push('');
       NOMINATIONS.forEach((nom, i) => {
@@ -1709,11 +1711,9 @@
       canvas.height = 1480;
       const ctx = canvas.getContext('2d');
 
-      // Background
       ctx.fillStyle = '#07060d';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Gradient blobs
       const g1 = ctx.createRadialGradient(180, 220, 40, 180, 220, 560);
       g1.addColorStop(0, 'rgba(168, 85, 247, 0.55)');
       g1.addColorStop(1, 'transparent');
@@ -1726,7 +1726,6 @@
       ctx.fillStyle = g2;
       ctx.fillRect(0, 0, 1080, 1480);
 
-      // Glass frame
       roundRect(ctx, 56, 56, 968, 1368, 48);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
       ctx.fill();
@@ -1734,14 +1733,13 @@
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
       ctx.stroke();
 
-      // Header
       ctx.fillStyle = '#38bdf8';
       ctx.font = '800 24px Montserrat, sans-serif';
       ctx.fillText('КЧАУ АЭС • ОФИЦИАЛЬНОЕ ГОЛОСОВАНИЕ', 110, 140);
 
       ctx.fillStyle = '#ffffff';
       ctx.font = '900 56px Unbounded, Montserrat, sans-serif';
-      ctx.fillText('9УФ SLAY', 110, 220);
+      ctx.fillText('9УФ', 110, 220);
       ctx.fillText('AWARDS 2026', 110, 286);
 
       if (hideNames) {
@@ -1785,10 +1783,10 @@
       const who = (state.voterName || '').trim();
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
       ctx.font = '700 26px Montserrat, sans-serif';
-      ctx.fillText(who ? 'Бюллетень: ' + who : '9УФ SLAY AWARDS • 2026', 110, 1350);
+      ctx.fillText(who ? 'Бюллетень: ' + who : '9УФ AWARDS • 2026', 110, 1350);
 
       const link = document.createElement('a');
-      link.download = hideNames ? '9uf-slay-2026-voted.png' : '9uf-slay-2026-ballot.png';
+      link.download = hideNames ? '9uf-awards-2026-voted.png' : '9uf-awards-2026-ballot.png';
       link.href = canvas.toDataURL('image/png');
       link.click();
       showToast('Картинка сохранена 📸');
@@ -1993,7 +1991,7 @@
       }
     });
 
-// SWIPE SUPPORT ON MOBILE (исправлен конфликт со скроллом)
+    // SWIPE SUPPORT ON MOBILE (без конфликта с вертикальным скроллом)
     let touchStartX = 0;
     let touchStartY = 0;
     const nomContainer = document.getElementById('nominationsContainer');
@@ -2006,7 +2004,6 @@
       const dx = e.changedTouches[0].screenX - touchStartX;
       const dy = e.changedTouches[0].screenY - touchStartY;
 
-      // Сработает только при чётком горизонтальном свайпе
       if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
         haptic(10);
         if (dx < 0) state.activeIndex = (state.activeIndex + 1) % NOMINATIONS.length;
