@@ -1993,16 +1993,21 @@
       }
     });
 
-    // SWIPE SUPPORT ON MOBILE
+// SWIPE SUPPORT ON MOBILE (исправлен конфликт со скроллом)
     let touchStartX = 0;
+    let touchStartY = 0;
     const nomContainer = document.getElementById('nominationsContainer');
     nomContainer.addEventListener('touchstart', e => {
       touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
     nomContainer.addEventListener('touchend', e => {
       if (state.viewMode !== 'single') return;
       const dx = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(dx) > 65) {
+      const dy = e.changedTouches[0].screenY - touchStartY;
+
+      // Сработает только при чётком горизонтальном свайпе
+      if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 1.6) {
         haptic(10);
         if (dx < 0) state.activeIndex = (state.activeIndex + 1) % NOMINATIONS.length;
         else state.activeIndex = (state.activeIndex - 1 + NOMINATIONS.length) % NOMINATIONS.length;
